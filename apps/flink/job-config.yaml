@@ -1,0 +1,27 @@
+job:
+  name: healthstream-icu-streaming
+  parallelism: 2
+
+checkpointing:
+  mode: EXACTLY_ONCE
+  interval_ms: 10000
+  timeout_ms: 60000
+  min_pause_between_ms: 5000
+  max_concurrent_checkpoints: 1
+  tolerable_failed_checkpoints: 3
+  externalized_cleanup: RETAIN_ON_CANCELLATION
+
+state_backend:
+  backend: hashmap
+
+sources:
+  kafka:
+    bootstrap_servers: icu-kafka-kafka-bootstrap.data.svc:9092
+    topic: mimic-vitals
+    group_id: flink-vitals-consumer
+
+sinks:
+  clickhouse:
+    jdbc_url: jdbc:clickhouse://clickhouse.monitoring.svc:8123/default
+    table: vitals_metrics
+    batch_size: 750

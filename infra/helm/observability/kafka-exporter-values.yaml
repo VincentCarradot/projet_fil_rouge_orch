@@ -1,0 +1,17 @@
+﻿kafkaServer:
+  - icu-kafka-kafka-bootstrap.data.svc:9092
+
+service:
+  type: ClusterIP
+  port: 9308
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "9308"
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi

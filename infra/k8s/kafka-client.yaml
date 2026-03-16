@@ -1,0 +1,72 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kafka-create-topic-zk
+  namespace: data
+  labels:
+    app: kafka-provisioning
+spec:
+  ttlSecondsAfterFinished: 300
+  backoffLimit: 5
+  template:
+    metadata:
+      labels:
+        app: kafka-provisioning
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: kafka-topic-creator
+          image: confluentinc/cp-kafka:7.6.0
+          imagePullPolicy: IfNotPresent
+          command:
+            - "bash"
+            - "-c"
+            - |
+              set -e
+              
+              echo "🔄 Attente de Zookeeper..."
+              until echo ruok | nc zookeeper-0.zookeeper.data.svc.cluster.local 2181 | grep imok > /dev/null 2>&1; do
+                echo "⏳ Zookeeper n'est pas encore prêt, nouvelle tentative dans 5s..."
+                sleep 5
+              done
+              echo "✅ Zookeeper est prêt!"
+              echo ""
+              
+              echo "🔄 Attente de Kafka..."
+              until kafka-broker-api-versions --bootstrap-server kafka-0.kafka.data.svc.cluster.local:9092 > /dev/null 2>&1; do
+                echo "⏳ Kafka n'est pas encore prêt, nouvelle tentative dans 5s..."
+                sleep 5
+              done
+              echo "✅ Kafka est prêt!"
+              echo ""
+              
+              # Création du topic mimic-vitals
+              echo "📝 Création du topic 'mimic-vitals'..."
+              kafka-topics --create \
+                --bootstrap-server kafka-0.kafka.data.svc.cluster.local:9092 \
+                --topic mimic-vitals \
+                --partitions 3 \
+                --replication-factor 1 \
+                --config max.message.bytes=1048588 \
+                --config retention.ms=7200000 \
+                --config compression.type=lz4 \
+                --config min.insync.replicas=1 \
+                --if-not-exists
+              
+              echo ""
+              echo "✅ Topic créé avec succès!"
+              echo ""
+              
+              # Vérification et affichage de la configuration
+              echo "📋 Configuration du topic 'mimic-vitals':"
+              kafka-topics --describe \
+                --bootstrap-server kafka-0.kafka.data.svc.cluster.local:9092 \
+                --topic mimic-vitals
+              
+              echo ""
+              echo "📊 Liste de tous les topics:"
+              kafka-topics --list \
+                --bootstrap-server kafka-0.kafka.data.svc.cluster.local:9092
+              
+              echo ""
+              echo "🎉 Provisioning terminé!"

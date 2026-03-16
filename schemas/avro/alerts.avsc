@@ -1,0 +1,70 @@
+{
+  "type": "record",
+  "name": "AlertEvent",
+  "namespace": "com.healthstream.alerts",
+  "doc": "Alerte critique générée par le système de monitoring",
+  "fields": [
+    {
+      "name": "alert_id",
+      "type": "string",
+      "doc": "Identifiant unique de l'alerte (UUID)"
+    },
+    {
+      "name": "patient_id",
+      "type": "string",
+      "doc": "Identifiant unique du patient concerné"
+    },
+    {
+      "name": "alert_time",
+      "type": "long",
+      "logicalType": "timestamp-millis",
+      "doc": "Timestamp de génération de l'alerte"
+    },
+    {
+      "name": "severity",
+      "type": {
+        "type": "enum",
+        "name": "Severity",
+        "symbols": ["INFO", "WARNING", "CRITICAL"]
+      },
+      "doc": "Niveau de sévérité de l'alerte"
+    },
+    {
+      "name": "alert_type",
+      "type": "string",
+      "doc": "Type d'alerte (HYPOXIA, TACHYCARDIA, BRADYCARDIA, etc.)"
+    },
+    {
+      "name": "vital_type",
+      "type": "string",
+      "doc": "Type de signe vital à l'origine de l'alerte"
+    },
+    {
+      "name": "current_value",
+      "type": "double",
+      "doc": "Valeur actuelle ayant déclenché l'alerte"
+    },
+    {
+      "name": "threshold",
+      "type": "double",
+      "doc": "Seuil ayant déclenché l'alerte"
+    },
+    {
+      "name": "message",
+      "type": "string",
+      "doc": "Message descriptif de l'alerte"
+    },
+    {
+      "name": "llm_recommendation",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Recommandation générée par le LLM (optionnel)"
+    },
+    {
+      "name": "acknowledged",
+      "type": "boolean",
+      "default": false,
+      "doc": "Indique si l'alerte a été acquittée par le personnel"
+    }
+  ]
+}

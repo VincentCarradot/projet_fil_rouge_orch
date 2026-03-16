@@ -1,0 +1,83 @@
+﻿alertmanager:
+  enabled: false
+
+kube-state-metrics:
+  enabled: false
+
+prometheus-node-exporter:
+  enabled: false
+
+prometheus-pushgateway:
+  enabled: false
+
+configmapReload:
+  prometheus:
+    resources:
+      requests:
+        cpu: 25m
+        memory: 64Mi
+      limits:
+        cpu: 100m
+        memory: 128Mi
+
+server:
+  persistentVolume:
+    enabled: false
+  retention: "2d"
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      cpu: 500m
+      memory: 1Gi
+
+serverFiles:
+  alerting_rules.yml:
+    groups:
+      - name: healthstream-icu-alerts
+        rules:
+          - alert: KafkaExporterDown
+            expr: max(up{service="kafka-exporter-prometheus-kafka-exporter"}) < 1
+            for: 2m
+            labels:
+              severity: critical
+            annotations:
+              summary: "Kafka exporter indisponible"
+              description: "Prometheus ne scrape plus kafka-exporter."
+
+          - alert: KafkaIngestionStalled
+            expr: sum(rate(kafka_topic_partition_current_offset{topic="mimic-vitals"}[5m])) == 0
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Ingestion Kafka bloquee"
+              description: "Aucun nouveau message sur mimic-vitals depuis 5 minutes."
+
+          - alert: KafkaConsumerLagHigh
+            expr: sum(kafka_consumergroup_lag) > 1000
+            for: 5m
+            labels:
+              severity: critical
+            annotations:
+              summary: "Consumer lag eleve"
+              description: "Le lag total depasse 1000 messages."
+
+          - alert: ICUHypoxie
+            expr: healthstream_vital_value{vital_type="SPO2"} < 90
+            for: 30s
+            labels:
+              severity: critical
+            annotations:
+              summary: "Alerte Hypoxie"
+              description: "SPO2 < 90 detecte sur un patient."
+
+          - alert: ICUTachycardie
+            expr: healthstream_vital_value{vital_type="HR"} > 120
+            for: 30s
+            labels:
+              severity: critical
+            annotations:
+              summary: "Alerte Tachycardie"
+              description: "HR > 120 detecte sur un patient."

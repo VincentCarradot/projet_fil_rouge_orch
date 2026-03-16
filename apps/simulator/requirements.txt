@@ -1,0 +1,21 @@
+# Requirements pour le simulateur d'ingestion MIMIC-IV
+
+# Data Processing
+pandas==2.1.4
+numpy==1.26.2
+
+# Kafka Client
+confluent-kafka[avro]==2.3.0
+avro-python3==1.11.3
+
+# Configuration & Logging
+python-dotenv==1.0.0
+pyyaml==6.0.1
+
+# CLI & Progress
+click==8.1.7
+tqdm==4.66.1
+
+# Testing (optionnel)
+pytest==7.4.3
+pytest-cov==4.1.0

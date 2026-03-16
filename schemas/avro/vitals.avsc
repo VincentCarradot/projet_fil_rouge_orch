@@ -1,0 +1,55 @@
+{
+  "type": "record",
+  "name": "VitalSignEvent",
+  "namespace": "com.healthstream.vitals",
+  "doc": "Événement de signe vital provenant d'un moniteur ICU",
+  "fields": [
+    {
+      "name": "patient_id",
+      "type": "string",
+      "doc": "Identifiant unique du patient (dé-identifié)"
+    },
+    {
+      "name": "event_time",
+      "type": "long",
+      "logicalType": "timestamp-millis",
+      "doc": "Timestamp de la mesure en millisecondes depuis epoch"
+    },
+    {
+      "name": "vital_type",
+      "type": {
+        "type": "enum",
+        "name": "VitalType",
+        "symbols": ["HR", "SPO2", "ABP_SYS", "ABP_DIA", "ABP_MEAN", "TEMP", "RESP_RATE"]
+      },
+      "doc": "Type de signe vital mesuré"
+    },
+    {
+      "name": "value",
+      "type": "double",
+      "doc": "Valeur numérique de la mesure"
+    },
+    {
+      "name": "unit",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Unité de mesure (bpm, %, mmHg, °C, /min)"
+    },
+    {
+      "name": "device_id",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Identifiant du moniteur/device"
+    },
+    {
+      "name": "quality_flag",
+      "type": {
+        "type": "enum",
+        "name": "QualityFlag",
+        "symbols": ["GOOD", "QUESTIONABLE", "POOR", "ARTIFACT"]
+      },
+      "default": "GOOD",
+      "doc": "Indicateur de qualité du signal"
+    }
+  ]
+}

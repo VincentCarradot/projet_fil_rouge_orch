@@ -1,0 +1,108 @@
+# HealthStream ICU Monitor - .gitignore
+
+# ============================================
+# DONNÉES SENSIBLES - NE JAMAIS COMMITTER
+# ============================================
+*.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+credentials.json
+secrets.yaml
+!secrets.example.yaml
+kaggle.json
+
+# ============================================
+# DATASET MIMIC-IV (Trop volumineux)
+# ============================================
+data/
+mimic-iv-demo/
+*.csv
+*.parquet
+*.avro.bin
+
+# ============================================
+# KUBERNETES & DOCKER
+# ============================================
+.kube/
+kubeconfig
+*.kubeconfig
+.docker/
+docker-compose.override.yml
+
+# ============================================
+# PYTHON
+# ============================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv
+pip-log.txt
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# ============================================
+# JAVA / MAVEN / GRADLE
+# ============================================
+target/
+*.class
+*.jar
+!flink-job.jar
+*.war
+*.ear
+.gradle/
+build/
+.mvn/
+!.mvn/wrapper/maven-wrapper.jar
+
+# ============================================
+# IDE
+# ============================================
+.idea/
+*.iml
+.vscode/
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ============================================
+# LOGS & MONITORING
+# ============================================
+*.log
+logs/
+prometheus-data/
+grafana-data/
+clickhouse-data/
+kafka-logs/
+flink-checkpoints/
+flink-savepoints/
+
+# ============================================
+# TESTS & BENCHMARKS
+# ============================================
+test-results/
+benchmark-results/
+*.benchmark
+coverage/
+
+# ============================================
+# TEMPORAIRES
+# ============================================
+tmp/
+temp/
+*.tmp
+*.bak

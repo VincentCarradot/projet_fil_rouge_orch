@@ -1,0 +1,190 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-kafka-health
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  kafka-health.json: |
+    {
+      "annotations": {"list": []},
+      "editable": true,
+      "graphTooltip": 0,
+      "panels": [
+        {
+          "type": "timeseries",
+          "title": "Kafka Brokers Up",
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+          "targets": [{"expr": "sum(kafka_brokers)", "refId": "A"}]
+        },
+        {
+          "type": "timeseries",
+          "title": "Topic Partitions (mimic-vitals)",
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+          "targets": [{"expr": "sum(kafka_topic_partitions{topic=\"mimic-vitals\"})", "refId": "A"}]
+        },
+        {
+          "type": "timeseries",
+          "title": "Consumer Group Lag (total)",
+          "gridPos": {"h": 8, "w": 24, "x": 0, "y": 8},
+          "targets": [{"expr": "sum(kafka_consumergroup_lag)", "refId": "A"}]
+        }
+      ],
+      "schemaVersion": 39,
+      "style": "dark",
+      "tags": ["kafka", "healthstream"],
+      "templating": {"list": []},
+      "time": {"from": "now-15m", "to": "now"},
+      "title": "Kafka Health",
+      "version": 1
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-ingestion-health
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  ingestion-health.json: |
+    {
+      "annotations": {"list": []},
+      "editable": true,
+      "graphTooltip": 0,
+      "panels": [
+        {
+          "type": "timeseries",
+          "title": "Ingestion Rate (msg/s) mimic-vitals",
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+          "targets": [
+            {
+              "expr": "sum(rate(kafka_topic_partition_current_offset{topic=\"mimic-vitals\"}[1m]))",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "type": "timeseries",
+          "title": "Current Offset (total)",
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+          "targets": [
+            {
+              "expr": "sum(kafka_topic_partition_current_offset{topic=\"mimic-vitals\"})",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "type": "timeseries",
+          "title": "Under Replicated Partitions",
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+          "targets": [
+            {
+              "expr": "sum(kafka_topic_partition_under_replicated_partition)",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "type": "timeseries",
+          "title": "Consumer Lag (total)",
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+          "targets": [
+            {
+              "expr": "sum(kafka_consumergroup_lag)",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "type": "stat",
+          "title": "Kafka Exporter Up",
+          "gridPos": {"h": 6, "w": 24, "x": 0, "y": 16},
+          "targets": [
+            {
+              "expr": "max(up{service=\"kafka-exporter-prometheus-kafka-exporter\"})",
+              "refId": "A"
+            }
+          ]
+        }
+      ],
+      "schemaVersion": 39,
+      "style": "dark",
+      "tags": ["kafka", "ingestion", "healthstream"],
+      "templating": {"list": []},
+      "time": {"from": "now-15m", "to": "now"},
+      "title": "Ingestion Health",
+      "version": 1
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-icu-monitor
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  icu-monitor.json: |
+    {
+      "annotations": {"list": []},
+      "editable": true,
+      "graphTooltip": 0,
+      "panels": [
+        {
+          "type": "timeseries",
+          "title": "Heart Rate (HR)",
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+          "targets": [
+            {
+              "expr": "healthstream_vital_value{vital_type=\"HR\"}",
+              "legendFormat": "{{patient_id}}",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "type": "timeseries",
+          "title": "SpO2",
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+          "targets": [
+            {
+              "expr": "healthstream_vital_value{vital_type=\"SPO2\"}",
+              "legendFormat": "{{patient_id}}",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "type": "timeseries",
+          "title": "Ingestion Rate mimic-vitals (msg/s)",
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+          "targets": [
+            {
+              "expr": "sum(rate(kafka_topic_partition_current_offset{topic=\"mimic-vitals\"}[1m]))",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "type": "timeseries",
+          "title": "Consumer Lag",
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+          "targets": [
+            {
+              "expr": "sum(kafka_consumergroup_lag)",
+              "refId": "A"
+            }
+          ]
+        }
+      ],
+      "schemaVersion": 39,
+      "style": "dark",
+      "tags": ["icu", "monitor", "healthstream"],
+      "templating": {"list": []},
+      "time": {"from": "now-15m", "to": "now"},
+      "title": "ICU Monitor",
+      "version": 1
+    }
